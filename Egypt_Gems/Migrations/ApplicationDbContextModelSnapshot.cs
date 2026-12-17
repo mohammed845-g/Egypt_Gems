@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216185715_AddDomainModel";
+    public override string LastMigrationId => "20261217170000_AddAdminInvitations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -145,6 +145,39 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                         CategoryId = 4,
                         Name = "Entertainment"
                     });
+            });
+
+        modelBuilder.Entity("Egypt_Gems.Models.AdminInvitation", b =>
+            {
+                var adminInvitationId = b.Property<int>("AdminInvitationId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(adminInvitationId);
+
+                b.Property<string>("CodeHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("CreatedByAdminId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("RedeemedAtUtc")
+                    .IsConcurrencyToken()
+                    .HasColumnType("datetime2");
+
+                b.HasKey("AdminInvitationId");
+                b.HasIndex("CodeHash").IsUnique();
+                b.HasIndex("CreatedByAdminId");
+                b.ToTable("AdminInvitations");
             });
 
         modelBuilder.Entity("Egypt_Gems.Models.Favorite", b =>
@@ -661,6 +694,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
+            });
+
+        modelBuilder.Entity("Egypt_Gems.Models.AdminInvitation", b =>
+            {
+                b.HasOne("Egypt_Gems.Models.ApplicationUser", "CreatedByAdmin")
+                    .WithMany()
+                    .HasForeignKey("CreatedByAdminId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("CreatedByAdmin");
             });
 
         modelBuilder.Entity("Egypt_Gems.Models.Favorite", b =>

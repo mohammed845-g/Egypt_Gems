@@ -18,6 +18,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<PlaceSuggestion> PlaceSuggestions => Set<PlaceSuggestion>();
+    public DbSet<AdminInvitation> AdminInvitations => Set<AdminInvitation>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

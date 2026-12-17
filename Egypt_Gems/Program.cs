@@ -53,6 +53,7 @@ public class Program
         builder.Services.AddScoped<ReviewService>();
         builder.Services.AddScoped<PlaceSuggestionService>();
         builder.Services.AddScoped<AdminDashboardService>();
+        builder.Services.AddScoped<AdminInvitationService>();
 
         builder.Services.ConfigureApplicationCookie(options =>
         {

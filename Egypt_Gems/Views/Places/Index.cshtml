@@ -44,13 +44,6 @@
     <section class="empty-state"><span aria-hidden="true">✦</span><h2>No places found</h2><p>Try another search or clear the filters to see every destination.</p><a asp-action="Index" class="btn btn-primary">Clear all filters</a></section>
 }
 
-@section Scripts {
-    <script>
-        document.querySelectorAll('[data-auto-submit]').forEach((filter) => {
-            filter.addEventListener('change', () => filter.form.requestSubmit());
-        });
-    </script>
-}
 else
 {
     <div class="row g-4">
@@ -64,4 +57,12 @@ else
             <li class="page-item @(Model.Page >= Model.PageCount ? "disabled" : "")">@if (Model.Page < Model.PageCount) { <a class="page-link" asp-action="Index" asp-route-Search="@Model.Search" asp-route-GovernorateId="@Model.GovernorateId" asp-route-CategoryId="@Model.CategoryId" asp-route-MinPrice="@Model.MinPrice" asp-route-MaxPrice="@Model.MaxPrice" asp-route-Page="@(Model.Page + 1)">Next</a> } else { <span class="page-link" aria-disabled="true">Next</span> }</li>
         </ul></nav>
     }
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-auto-submit]').forEach((filter) => {
+            filter.addEventListener('change', () => filter.form.requestSubmit());
+        });
+    </script>
 }

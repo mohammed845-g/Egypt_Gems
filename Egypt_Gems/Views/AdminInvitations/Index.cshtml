@@ -1,0 +1,33 @@
+@model Egypt_Gems.ViewModels.Admin.AdminInvitationViewModel
+@{ ViewData["Title"] = "Admin Invitations"; }
+<partial name="_AdminNav" />
+<section class="page-heading">
+    <p class="eyebrow">Account access</p>
+    <h1>Generate Admin Invitation Code</h1>
+    <p>Create a one-time code for a new administrator. The code is displayed only once and expires automatically.</p>
+</section>
+
+<div class="card p-4 col-lg-7">
+    <form asp-action="Generate" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="ValidForHours" class="form-label"></label>
+            <input asp-for="ValidForHours" class="form-control" min="1" max="168" />
+            <span asp-validation-for="ValidForHours" class="text-danger"></span>
+            <div class="form-text">Choose from 1 to 168 hours (7 days).</div>
+        </div>
+        <button class="btn btn-primary">Generate invitation</button>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.GeneratedCode))
+    {
+        <div class="alert alert-success mt-4" role="status">
+            <h2 class="h5">Copy this code now</h2>
+            <p>This code can be used once and expires at @Model.ExpiresAtUtc?.ToLocalTime().ToString("f").</p>
+            <input class="form-control" value="@Model.GeneratedCode" readonly aria-label="Generated Admin invitation code" onclick="this.select()" />
+            <div class="form-text">The plain code is not saved in the database and cannot be shown again.</div>
+        </div>
+    }
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

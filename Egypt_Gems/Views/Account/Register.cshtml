@@ -26,19 +26,12 @@
                     <option value="Admin" disabled="@(!(bool)ViewBag.AdminRegistrationEnabled)">Admin</option>
                 </select>
                 <span asp-validation-for="AccountType" class="text-danger"></span>
-                @if (!(bool)ViewBag.AdminRegistrationEnabled)
-                {
-                    <div class="form-text">Admin registration is disabled until the site owner configures an invitation code.</div>
-                }
             </div>
-            @if ((bool)ViewBag.AdminRegistrationEnabled)
-            {
-                <div class="mb-3" id="adminCodeField" hidden>
-                    <label asp-for="AdminRegistrationCode" class="form-label"></label>
-                    <input asp-for="AdminRegistrationCode" class="form-control" autocomplete="off" />
-                    <span asp-validation-for="AdminRegistrationCode" class="text-danger"></span>
-                </div>
-            }
+            <div class="mb-3" id="adminCodeField" hidden>
+                <label asp-for="AdminRegistrationCode" class="form-label"></label>
+                <input asp-for="AdminRegistrationCode" class="form-control" autocomplete="off" />
+                <span asp-validation-for="AdminRegistrationCode" class="text-danger"></span>
+            </div>
             <div class="mb-3">
                 <label asp-for="Password" class="form-label"></label>
                 <input asp-for="Password" class="form-control" autocomplete="new-password" />
@@ -57,14 +50,11 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    @if ((bool)ViewBag.AdminRegistrationEnabled)
-    {
-        <script>
-            const accountType = document.getElementById('accountType');
-            const adminCodeField = document.getElementById('adminCodeField');
-            const updateAdminCodeVisibility = () => adminCodeField.hidden = accountType.value !== 'Admin';
-            accountType.addEventListener('change', updateAdminCodeVisibility);
-            updateAdminCodeVisibility();
-        </script>
-    }
+    <script>
+        const accountType = document.getElementById('accountType');
+        const adminCodeField = document.getElementById('adminCodeField');
+        const updateAdminCodeVisibility = () => adminCodeField.hidden = accountType.value !== 'Admin';
+        accountType.addEventListener('change', updateAdminCodeVisibility);
+        updateAdminCodeVisibility();
+    </script>
 }
