@@ -1,0 +1,85 @@
+@model Egypt_Gems.ViewModels.Places.PlaceDetailsViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    var imageCredit = Egypt_Gems.ViewModels.Places.PlaceImageCredits.Find(Model.ImageUrl);
+}
+@section Styles { <link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
+
+<a asp-action="Index" class="back-link">← Back to Explore Places</a>
+@if (TempData["FavoriteMessage"] is string favoriteMessage) { <div class="alert alert-success" role="status">@favoriteMessage</div> }
+@if (TempData["ReviewMessage"] is string reviewMessage) { <div class="alert alert-success" role="status">@reviewMessage</div> }
+@if (TempData["ReviewError"] is string reviewError) { <div class="alert alert-danger" role="alert">@reviewError</div> }
+<article class="place-detail">
+    <div class="detail-image">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl)) { <img src="@Model.ImageUrl" alt="@Model.Name" onerror="this.hidden=true; this.nextElementSibling.hidden=false;" /> <div class="place-image-placeholder" role="img" aria-label="Image unavailable" hidden>Hidden Egypt</div> }
+        else { <div class="place-image-placeholder" role="img" aria-label="Image unavailable">Hidden Egypt</div> }
+        @if (imageCredit is not null)
+        {
+            <small class="photo-credit">Photo: <a href="@imageCredit.SourceUrl" target="_blank" rel="noopener noreferrer">@imageCredit.Photographer</a> · <a href="@imageCredit.LicenseUrl" target="_blank" rel="license noopener noreferrer">@imageCredit.License</a></small>
+        }
+    </div>
+    <div class="detail-content">
+        <span class="badge-category">@Model.Category</span>
+        <h1>@Model.Name</h1>
+        <p class="place-location">@Model.City, @Model.Governorate</p>
+        <p class="detail-description">@Model.Description</p>
+        <dl class="detail-facts">
+            <div><dt>Entry price</dt><dd>@(Model.EntryPrice is null ? "Please check with the venue" : $"EGP {Model.EntryPrice:0.##}")</dd></div>
+            <div><dt>Opening hours</dt><dd>@(string.IsNullOrWhiteSpace(Model.OpeningHours) ? "Please check before visiting" : Model.OpeningHours)</dd></div>
+            <div><dt>Address</dt><dd>@(string.IsNullOrWhiteSpace(Model.Address) ? "Address not available" : Model.Address)</dd></div>
+            <div><dt>Visitor rating</dt><dd>@(Model.AverageRating is null ? "Not rated yet" : $"★ {Model.AverageRating:0.0} / 5")</dd></div>
+        </dl>
+        <p class="verify-note">Prices and opening hours can change. Please verify before visiting.</p>
+        @if (!string.IsNullOrWhiteSpace(Model.LocationUrl)) { <a class="btn btn-primary" href="@Model.LocationUrl" target="_blank" rel="noopener noreferrer">Open location ↗</a> }
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Favorites" asp-action="Toggle" method="post" class="mt-3">
+                <input type="hidden" name="placeId" value="@Model.PlaceId" />
+                <button class="btn @(Model.IsFavorite ? "btn-secondary" : "btn-outline-primary")" type="submit">@(Model.IsFavorite ? "Remove from favorites" : "Save to favorites")</button>
+            </form>
+        }
+    </div>
+</article>
+
+<section class="reviews-section" aria-labelledby="reviews-title">
+    <div class="section-title-row"><div><p class="eyebrow">Traveler notes</p><h2 id="reviews-title">Reviews <span class="review-count">(@Model.Reviews.Count)</span></h2></div></div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form asp-controller="Reviews" asp-action="Save" asp-route-placeId="@Model.PlaceId" asp-route-reviewId="@Model.CurrentUserReviewId" method="post" class="review-form">
+            <h3 class="h5">@(Model.CurrentUserReviewId is null ? "Share your experience" : "Edit your review")</h3>
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <label class="form-label" for="Rating">Your rating</label>
+            <select class="form-select review-rating-select" name="Rating" id="Rating" required>
+                <option value="">Choose a rating</option>
+                @for (var rating = 5; rating >= 1; rating--) { <option value="@rating" selected="@(Model.ReviewForm.Rating == rating)">@rating @(rating == 1 ? "star" : "stars")</option> }
+            </select>
+            @Html.ValidationMessage("Rating", null, new { @class = "text-danger" })
+            <label class="form-label mt-3" for="Comment">Your review (optional)</label>
+            <textarea class="form-control" name="Comment" id="Comment" rows="4" maxlength="1000">@Model.ReviewForm.Comment</textarea>
+            @Html.ValidationMessage("Comment", null, new { @class = "text-danger" })
+            <div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-primary" type="submit">@(Model.CurrentUserReviewId is null ? "Post review" : "Save changes")</button>
+            @if (Model.CurrentUserReviewId is not null) { <button class="btn btn-secondary" type="submit" formaction="@Url.Action("Delete", "Reviews", new { placeId = Model.PlaceId, reviewId = Model.CurrentUserReviewId })">Delete review</button> }</div>
+        </form>
+    }
+    else
+    {
+        <p class="review-sign-in">Want to leave a review? <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Places", new { id = Model.PlaceId })">Sign in</a> to share your experience.</p>
+    }
+
+    @if (Model.Reviews.Count == 0)
+    {
+        <div class="empty-state compact-empty"><h3>No reviews yet</h3><p>Be the first to share a helpful note about this place.</p></div>
+    }
+    else
+    {
+        <div class="review-list">
+            @foreach (var review in Model.Reviews)
+            {
+                <article class="review-card">
+                    <div class="review-card-heading"><div><h3>@review.Author</h3><p class="review-date">@review.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</p></div><span class="review-stars" aria-label="Rated @review.Rating out of 5">@("★".PadRight(review.Rating, '★'))@("☆".PadRight(5 - review.Rating, '☆'))</span></div>
+                    @if (!string.IsNullOrWhiteSpace(review.Comment)) { <p class="mb-0 review-comment">@review.Comment</p> }
+                </article>
+            }
+        </div>
+    }
+</section>

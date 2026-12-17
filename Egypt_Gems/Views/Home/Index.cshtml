@@ -1,27 +1,37 @@
-﻿@{
-    ViewData["Title"] = "Home";
-    var categories = new[] { ("⌂", "Historical"), ("❧", "Natural"), ("✦", "Religious"), ("▲", "Entertainment") };
+@model IReadOnlyList<Egypt_Gems.ViewModels.Places.PlaceCardViewModel>
+@{
+    ViewData["Title"] = "Discover Egypt Beyond the Famous";
+    var categories = new[] { ("⌂", "Historical", 1), ("❧", "Natural", 2), ("✦", "Religious", 3), ("▲", "Entertainment", 4) };
 }
-@section Styles {
-    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
-}
+@section Styles { <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" /><link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
 
 <section class="hero">
     <div class="container">
+        <p class="eyebrow">The other side of Egypt</p>
         <h1>Hidden<br />Egypt</h1>
         <p>Discover the Egypt You Never Knew.</p>
-        <a class="btn btn-primary" href="#categories">Explore Places →</a>
+        <a class="btn btn-primary" asp-controller="Places" asp-action="Index">Explore Places →</a>
     </div>
 </section>
 
 <section class="section container" id="categories" aria-labelledby="categories-title">
-    <h2 class="text-center mb-4" id="categories-title">Explore Our Categories</h2>
+    <div class="section-title-row"><div><p class="eyebrow">Made for curious travelers</p><h2 id="categories-title">Explore Our Categories</h2></div><a asp-controller="Places" asp-action="Index">View all places →</a></div>
     <div class="row g-3">
-        @foreach (var (icon, name) in categories)
+        @foreach (var (icon, name, id) in categories)
         {
-            <div class="col-6 col-lg-3">
-                <div class="category-tile" style="background-image: linear-gradient(rgba(64,47,26,.55), rgba(64,47,26,.75)), url('@Url.Content($"~/images/category-{name.ToLowerInvariant()}.jpg")')"><span aria-hidden="true">@icon</span>@name</div>
-            </div>
+            <div class="col-6 col-lg-3"><a class="category-tile" asp-controller="Places" asp-action="Index" asp-route-categoryId="@id" style="background-image: linear-gradient(rgba(64,47,26,.55), rgba(64,47,26,.75)), url('@Url.Content($"~/images/category-{name.ToLowerInvariant()}.jpg")')"><span aria-hidden="true">@icon</span>@name</a></div>
         }
     </div>
+</section>
+
+<section class="section container featured-section" aria-labelledby="featured-title">
+    <div class="section-title-row"><div><p class="eyebrow">A few places to begin</p><h2 id="featured-title">Recently Discovered</h2></div><a asp-controller="Places" asp-action="Index">Explore all destinations →</a></div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state compact-empty"><h3>New discoveries are on their way</h3><p>Come back soon to explore remarkable places across Egypt.</p></div>
+    }
+    else
+    {
+        <div class="row g-4">@foreach (var place in Model) { <div class="col-12 col-sm-6 col-lg-3"><partial name="~/Views/Places/_PlaceCard.cshtml" model="place" /></div> }</div>
+    }
 </section>

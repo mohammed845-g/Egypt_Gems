@@ -1,30 +1,18 @@
-﻿using Egypt_Gems.Models;
+using Egypt_Gems.Models;
+using Egypt_Gems.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
-namespace Egypt_Gems.Controllers
+namespace Egypt_Gems.Controllers;
+
+public class HomeController(PublicPlaceService places) : Controller
 {
-    public class HomeController : Controller
-    {
-        public IActionResult Index()
-        {
-            return View();
-        }
+    public async Task<IActionResult> Index() => View(await places.FeaturedAsync());
 
-        public IActionResult About()
-        {
-            return View();
-        }
+    public IActionResult About() => View();
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+    public IActionResult Privacy() => View();
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
-    }
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error() => View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
 }

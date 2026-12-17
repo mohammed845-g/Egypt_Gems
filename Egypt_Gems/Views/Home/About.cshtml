@@ -1,5 +1,11 @@
-﻿@{
+@{
     ViewData["Title"] = "About Us";
+    var photos = new[]
+    {
+        (Image: "~/images/places/nubian-villages.jpg", Alt: "Nubian village homes and boats along the Nile near Aswan", Title: "Nubian heritage", Description: "Village life and architecture beside the Nile in Aswan."),
+        (Image: "~/images/places/siwa-oasis.jpg", Alt: "Palm groves and desert landscape in Siwa Oasis", Title: "Siwa Oasis", Description: "Palm groves and cultivated land at Egypt’s Western Desert edge."),
+        (Image: "~/images/places/coral-reef-sharm.jpg", Alt: "A lionfish among coral under the Red Sea near Sharm el-Sheikh", Title: "Red Sea reef", Description: "Colorful marine life in one of Egypt’s diverse coastal ecosystems.")
+    };
 }
 
 <h1>About Us</h1>
@@ -7,10 +13,20 @@
 <p class="col-lg-7">Hidden Egypt is your guide to discovering the hidden gems of Egypt: breathtaking nature, timeless history, charming villages and unique places that tell a different story.</p>
 
 <div class="row g-3">
-    @for (var i = 1; i <= 3; i++)
+    @foreach (var photo in photos)
     {
+        var credit = Egypt_Gems.ViewModels.Places.PlaceImageCredits.Find(photo.Image);
         <div class="col-12 col-sm-4">
-            <img src="~/images/about-@(i).jpg" alt="" class="img-fluid rounded-3" />
+            <figure class="mb-0">
+                <img src="@Url.Content(photo.Image)" alt="@photo.Alt" class="img-fluid rounded-3 w-100 about-gallery-image" loading="lazy" />
+                <figcaption class="mt-2">
+                    <strong>@photo.Title</strong> — @photo.Description
+                    @if (credit is not null)
+                    {
+                        <span class="d-block small text-muted mt-1">Photo: <a href="@credit.SourceUrl" target="_blank" rel="noopener noreferrer">@credit.Photographer</a> · <a href="@credit.LicenseUrl" target="_blank" rel="license noopener noreferrer">@credit.License</a></span>
+                    }
+                </figcaption>
+            </figure>
         </div>
     }
 </div>

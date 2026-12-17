@@ -63,6 +63,19 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 
+# Local databases and database sidecar files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+secrets.json
+
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
 

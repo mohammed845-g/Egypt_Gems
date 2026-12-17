@@ -25,6 +25,7 @@ main { flex: 1; padding-bottom: 48px; }
 /* Cards and badges */
 .card { border-color: var(--color-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .card-img-top { aspect-ratio: 4 / 3; object-fit: cover; }
+.about-gallery-image { aspect-ratio: 4 / 3; object-fit: cover; }
 .badge-category, .badge-pending, .badge-approved, .badge-rejected, .badge-inactive { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: .75rem; color: var(--color-white); }
 .badge-category { background: var(--color-olive); }
 .badge-pending { background: var(--color-warning); color: var(--color-dark-brown); }

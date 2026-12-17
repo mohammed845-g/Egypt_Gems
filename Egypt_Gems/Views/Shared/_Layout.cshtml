@@ -3,6 +3,7 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var isHome = controller == "Home" && action == "Index";
     var isAbout = controller == "Home" && action == "About";
+    var isExplore = controller == "Places";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -10,7 +11,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Hidden Egypt</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
@@ -33,7 +33,7 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav mx-auto gap-md-3">
                         <li class="nav-item"><a class="nav-link @(isHome ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="categories">Explore Places</a></li>
+                        <li class="nav-item"><a class="nav-link @(isExplore ? "active" : "")" asp-controller="Places" asp-action="Index">Explore Places</a></li>
                         <li class="nav-item"><a class="nav-link @(isAbout ? "active" : "")" asp-controller="Home" asp-action="About">About Us</a></li>
                     </ul>
                     <partial name="_LoginPartial" />
@@ -57,9 +57,7 @@
             <small>&copy; 2026 Hidden Egypt · <a asp-controller="Home" asp-action="Privacy">Privacy</a></small>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

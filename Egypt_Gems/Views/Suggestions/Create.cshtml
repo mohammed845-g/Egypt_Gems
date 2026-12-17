@@ -1,0 +1,29 @@
+@model Egypt_Gems.ViewModels.Suggestions.PlaceSuggestionFormViewModel
+@{
+    ViewData["Title"] = "Suggest a Place";
+}
+@section Styles { <link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
+
+<section class="page-heading">
+    <p class="eyebrow">Help others discover Egypt</p>
+    <h1>Suggest a Place</h1>
+    <p>Your suggestion will stay private until an administrator reviews it.</p>
+</section>
+
+<form asp-action="Create" method="post" class="suggestion-form">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-12 col-md-8"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+        <div class="col-12 col-md-4"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /><span asp-validation-for="City" class="text-danger"></span></div>
+        <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="5"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+        <div class="col-12 col-md-6"><label asp-for="CategoryId" class="form-label"></label><select asp-for="CategoryId" asp-items="Model.Categories" class="form-select"><option value="">Choose a category</option></select><span asp-validation-for="CategoryId" class="text-danger"></span></div>
+        <div class="col-12 col-md-6"><label asp-for="GovernorateId" class="form-label"></label><select asp-for="GovernorateId" asp-items="Model.Governorates" class="form-select"><option value="">Choose a governorate</option></select><span asp-validation-for="GovernorateId" class="text-danger"></span></div>
+        <div class="col-12 col-md-8"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /><span asp-validation-for="Address" class="text-danger"></span></div>
+        <div class="col-12 col-md-4"><label asp-for="EntryPrice" class="form-label"></label><input asp-for="EntryPrice" class="form-control" min="0" step="0.01" /><span asp-validation-for="EntryPrice" class="text-danger"></span></div>
+        <div class="col-12"><label asp-for="LocationUrl" class="form-label"></label><input asp-for="LocationUrl" class="form-control" placeholder="https://..." /><span asp-validation-for="LocationUrl" class="text-danger"></span></div>
+    </div>
+    <p class="suggestion-note mt-3">Prices can change; please share your best estimate. Images are added by the site team after review.</p>
+    <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-primary">Submit for review</button><a asp-action="Mine" class="btn btn-secondary">Cancel</a></div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

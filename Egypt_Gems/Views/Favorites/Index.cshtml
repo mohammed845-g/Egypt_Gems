@@ -1,0 +1,32 @@
+@model IReadOnlyList<Egypt_Gems.ViewModels.Favorites.FavoritePlaceViewModel>
+@{
+    ViewData["Title"] = "My Favorites";
+}
+@section Styles { <link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
+
+<section class="page-heading">
+    <p class="eyebrow">Your saved discoveries</p>
+    <h1>My Favorites</h1>
+    <p>Keep the places you want to remember close at hand.</p>
+</section>
+@if (TempData["FavoriteMessage"] is string favoriteMessage) { <div class="alert alert-success" role="status">@favoriteMessage</div> }
+
+@if (Model.Count == 0)
+{
+    <section class="empty-state"><span aria-hidden="true">♡</span><h2>No saved places yet</h2><p>Explore the directory and save a place to find it here later.</p><a asp-controller="Places" asp-action="Index" class="btn btn-primary">Explore places</a></section>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var place in Model)
+        {
+            <div class="col-12 col-sm-6 col-lg-4">
+                <partial name="~/Views/Places/_PlaceCard.cshtml" model="place" />
+                <form asp-controller="Favorites" asp-action="Remove" method="post" class="mt-2">
+                    <input type="hidden" name="placeId" value="@place.PlaceId" />
+                    <button type="submit" class="btn btn-secondary w-100">Remove from favorites</button>
+                </form>
+            </div>
+        }
+    </div>
+}

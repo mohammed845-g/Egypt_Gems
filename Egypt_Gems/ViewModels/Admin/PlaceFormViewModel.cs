@@ -12,10 +12,11 @@ public class PlaceFormViewModel : IValidatableObject
     [Required, Display(Name = "Governorate")] public int? GovernorateId { get; set; }
     [Required, StringLength(100)] public string City { get; set; } = "";
     [StringLength(300)] public string? Address { get; set; }
-    [Range(0, 99999999.99), Display(Name = "Entry price (EGP)")] public decimal? EntryPrice { get; set; }
+    [Range(0, 99999999.99), Display(Name = "Egyptian adult entry price (EGP)")] public decimal? EntryPrice { get; set; }
     [StringLength(200), Display(Name = "Opening hours")] public string? OpeningHours { get; set; }
     [StringLength(500), Display(Name = "Location URL")] public string? LocationUrl { get; set; }
     [StringLength(500), Display(Name = "Image")] public string? ImageUrl { get; set; }
+    [Display(Name = "Upload an image from your device")] public IFormFile? ImageFile { get; set; }
 
     [ValidateNever] public List<SelectListItem> Categories { get; set; } = [];
     [ValidateNever] public List<SelectListItem> Governorates { get; set; } = [];

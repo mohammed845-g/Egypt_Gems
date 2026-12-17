@@ -7,10 +7,17 @@ namespace Egypt_Gems.Services;
 
 public class CategoryService(ApplicationDbContext db)
 {
-    public Task<List<Category>> ListAsync() =>
-        db.Categories.AsNoTracking().Include(c => c.Places).OrderBy(c => c.Name).ToListAsync();
+    public Task<List<CategoryListItemViewModel>> ListAsync() =>
+        db.Categories.AsNoTracking().OrderBy(c => c.Name)
+            .Select(c => new CategoryListItemViewModel
+            {
+                CategoryId = c.CategoryId,
+                Name = c.Name,
+                PlaceCount = c.Places.Count()
+            }).ToListAsync();
 
-    public async Task<Category?> FindAsync(int id) => await db.Categories.FindAsync(id);
+    public Task<Category?> FindAsync(int id) =>
+        db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.CategoryId == id);
 
     // Returns an error message, or null on success.
     public async Task<string?> SaveAsync(int? id, CategoryFormViewModel model)
@@ -23,7 +30,7 @@ public class CategoryService(ApplicationDbContext db)
         if (category is null) return "Category not found.";
 
         category.Name = name;
-        category.Description = model.Description;
+        category.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
         if (id is null) db.Categories.Add(category);
         await db.SaveChangesAsync();
         return null;

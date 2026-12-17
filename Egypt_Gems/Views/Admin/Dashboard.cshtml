@@ -1,7 +1,41 @@
+@model Egypt_Gems.ViewModels.Admin.AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Admin";
+    ViewData["Title"] = "Admin Dashboard";
 }
+@section Styles { <link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
 
 <partial name="_AdminNav" />
-<h1 class="h3">Admin Dashboard</h1>
-<p>Manage places and categories from the links above.</p>
+<section class="page-heading"><p class="eyebrow">Hidden Egypt management</p><h1>Admin Dashboard</h1><p>A quick view of the directory and the latest community activity.</p></section>
+
+<section class="row g-3 admin-stat-grid" aria-label="Site totals">
+    <div class="col-12 col-sm-4"><article class="admin-stat-card"><span>Active places</span><strong>@Model.ActivePlacesCount</strong><a asp-controller="AdminPlaces" asp-action="Index">Manage places →</a></article></div>
+    <div class="col-12 col-sm-4"><article class="admin-stat-card"><span>Categories</span><strong>@Model.CategoriesCount</strong><a asp-controller="AdminCategories" asp-action="Index">Manage categories →</a></article></div>
+    <div class="col-12 col-sm-4"><article class="admin-stat-card"><span>Pending suggestions</span><strong>@Model.PendingSuggestionsCount</strong><a asp-controller="AdminSuggestions" asp-action="Index">Review suggestions →</a></article></div>
+</section>
+
+<div class="row g-4 mt-2">
+    <section class="col-12 col-lg-6" aria-labelledby="recent-places-title">
+        <div class="admin-panel"><div class="admin-panel-heading"><h2 id="recent-places-title">Recently added places</h2><a asp-controller="AdminPlaces" asp-action="Index">All places</a></div>
+            @if (Model.RecentPlaces.Count == 0) { <p class="text-muted mb-0">No places have been added yet.</p> }
+            else
+            {
+                <ul class="admin-activity-list">@foreach (var place in Model.RecentPlaces)
+                {
+                    <li><div><a asp-controller="AdminPlaces" asp-action="Details" asp-route-id="@place.PlaceId" class="activity-title">@place.Name</a><span>@place.Governorate · @place.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</span></div><span class="badge @(place.IsActive ? "badge-approved" : "badge-inactive")">@(place.IsActive ? "Active" : "Inactive")</span></li>
+                }</ul>
+            }
+        </div>
+    </section>
+    <section class="col-12 col-lg-6" aria-labelledby="pending-title">
+        <div class="admin-panel"><div class="admin-panel-heading"><h2 id="pending-title">Pending suggestions</h2><a asp-controller="AdminSuggestions" asp-action="Index">All suggestions</a></div>
+            @if (Model.PendingSuggestions.Count == 0) { <p class="text-muted mb-0">No suggestions are waiting for review.</p> }
+            else
+            {
+                <ul class="admin-activity-list">@foreach (var suggestion in Model.PendingSuggestions)
+                {
+                    <li><div><a asp-controller="AdminSuggestions" asp-action="Details" asp-route-id="@suggestion.SuggestionId" class="activity-title">@suggestion.Name</a><span>@suggestion.City, @suggestion.Governorate · by @suggestion.Submitter</span></div><span class="review-date">@suggestion.CreatedAt.ToLocalTime().ToString("MMM d")</span></li>
+                }</ul>
+            }
+        </div>
+    </section>
+</div>

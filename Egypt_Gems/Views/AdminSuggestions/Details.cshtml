@@ -1,0 +1,41 @@
+@model Egypt_Gems.ViewModels.Suggestions.PlaceSuggestionDetailsViewModel
+@{
+    ViewData["Title"] = "Review Suggestion";
+}
+@section Styles { <link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
+<partial name="_AdminNav" />
+<a asp-action="Index" class="back-link">← Back to suggestions</a>
+@if (TempData["SuggestionMessage"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+@if (TempData["SuggestionError"] is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+<section class="suggestion-detail">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3"><div><p class="eyebrow">Submitted by @Model.Submitter</p><h1>@Model.Name</h1></div><span class="badge status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span></div>
+    <p class="place-location">@Model.City, @Model.Governorate · @Model.Category · Submitted @Model.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</p>
+    <p class="suggestion-description">@Model.Description</p>
+    <dl class="detail-facts suggestion-facts">
+        <div><dt>Address</dt><dd>@(Model.Address ?? "Not provided")</dd></div>
+        <div><dt>Entry price</dt><dd>@(Model.EntryPrice is null ? "Not provided" : $"EGP {Model.EntryPrice:0.##}")</dd></div>
+        <div><dt>Location link</dt><dd>@if (!string.IsNullOrWhiteSpace(Model.LocationUrl)) { <a href="@Model.LocationUrl" target="_blank" rel="noopener noreferrer">Open link ↗</a> } else { <span>Not provided</span> }</dd></div>
+    </dl>
+    @if (Model.Status != Egypt_Gems.Models.SuggestionStatus.Pending)
+    {
+        <p class="suggestion-review-meta">Reviewed by @Model.Reviewer on @Model.ReviewedAt?.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</p>
+        @if (!string.IsNullOrWhiteSpace(Model.AdminNotes)) { <div class="suggestion-admin-notes"><strong>Admin notes:</strong> @Model.AdminNotes</div> }
+    }
+    else
+    {
+        <div class="decision-panel">
+            <label class="form-label" for="AdminNotes">Admin notes (optional)</label>
+            <form asp-action="Approve" asp-route-id="@Model.SuggestionId" method="post" class="decision-form">
+                <input type="hidden" name="SuggestionId" value="@Model.SuggestionId" />
+                <textarea class="form-control" id="AdminNotes" name="AdminNotes" maxlength="500" rows="3" placeholder="Optional note for the submitter"></textarea>
+                <button type="submit" class="btn btn-primary mt-3">Approve and publish</button>
+            </form>
+            <form asp-action="Reject" asp-route-id="@Model.SuggestionId" method="post" class="decision-form mt-3">
+                <input type="hidden" name="SuggestionId" value="@Model.SuggestionId" />
+                <label class="form-label" for="RejectNotes">Admin notes (optional)</label>
+                <textarea class="form-control" id="RejectNotes" name="AdminNotes" maxlength="500" rows="3" placeholder="Optional reason for rejection"></textarea>
+                <button type="submit" class="btn btn-danger mt-3">Reject suggestion</button>
+            </form>
+        </div>
+    }
+</section>

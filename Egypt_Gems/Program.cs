@@ -48,6 +48,11 @@ public class Program
 
         builder.Services.AddScoped<PlaceService>();
         builder.Services.AddScoped<CategoryService>();
+        builder.Services.AddScoped<PublicPlaceService>();
+        builder.Services.AddScoped<FavoriteService>();
+        builder.Services.AddScoped<ReviewService>();
+        builder.Services.AddScoped<PlaceSuggestionService>();
+        builder.Services.AddScoped<AdminDashboardService>();
 
         builder.Services.ConfigureApplicationCookie(options =>
         {

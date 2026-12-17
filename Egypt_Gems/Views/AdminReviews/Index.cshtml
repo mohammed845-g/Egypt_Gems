@@ -1,0 +1,22 @@
+@model IReadOnlyList<Egypt_Gems.ViewModels.Admin.AdminReviewViewModel>
+@{
+    ViewData["Title"] = "Moderate Reviews";
+}
+@section Styles { <link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
+<partial name="_AdminNav" />
+<section class="page-heading"><p class="eyebrow">Community moderation</p><h1>Manage Reviews</h1><p>Remove reviews that do not meet the community guidelines.</p></section>
+@if (TempData["ReviewModerationMessage"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+@if (Model.Count == 0)
+{
+    <section class="empty-state"><h2>No reviews to moderate</h2><p>Visitor reviews will appear here.</p></section>
+}
+else
+{
+    <div class="table-responsive suggestion-table-wrap"><table class="table align-middle suggestion-table">
+        <thead><tr><th scope="col">Place</th><th scope="col">Reviewer</th><th scope="col">Rating</th><th scope="col">Review</th><th scope="col">Date</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+        <tbody>@foreach (var review in Model)
+        {
+            <tr><th scope="row"><a asp-controller="AdminPlaces" asp-action="Details" asp-route-id="@review.PlaceId">@review.PlaceName</a></th><td>@review.Reviewer</td><td><span class="review-stars" aria-label="Rated @review.Rating out of 5">@("★".PadRight(review.Rating, '★'))@("☆".PadRight(5 - review.Rating, '☆'))</span></td><td class="moderation-comment">@(string.IsNullOrWhiteSpace(review.Comment) ? "—" : review.Comment)</td><td>@review.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</td><td><form asp-action="Delete" asp-route-id="@review.ReviewId" method="post"><button type="submit" class="btn btn-sm btn-danger">Remove</button></form></td></tr>
+        }</tbody>
+    </table></div>
+}

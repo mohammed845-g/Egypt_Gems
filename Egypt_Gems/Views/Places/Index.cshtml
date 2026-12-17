@@ -1,0 +1,67 @@
+@model Egypt_Gems.ViewModels.Places.ExplorePlacesViewModel
+@{
+    ViewData["Title"] = "Explore Places";
+}
+@section Styles { <link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
+
+<section class="page-heading">
+    <p class="eyebrow">Find your next story</p>
+    <h1>Explore Places</h1>
+    <p>Discover Egypt’s quieter corners, remarkable landscapes, and living history.</p>
+</section>
+
+<form method="get" asp-action="Index" class="filter-panel" aria-label="Search and filter places">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4">
+            <label class="form-label" for="Search">Search places</label>
+            <input class="form-control" id="Search" name="Search" value="@Model.Search" placeholder="Name, city, or keyword" />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="GovernorateId">Governorate</label>
+            <select class="form-select" id="GovernorateId" name="GovernorateId" data-auto-submit><option value="">All governorates</option>@foreach (var item in Model.Governorates) { <option value="@item.Value" selected="@item.Selected">@item.Text</option> }</select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="CategoryId">Category</label>
+            <select class="form-select" id="CategoryId" name="CategoryId" data-auto-submit><option value="">All categories</option>@foreach (var item in Model.Categories) { <option value="@item.Value" selected="@item.Selected">@item.Text</option> }</select>
+        </div>
+        <div class="col-6 col-lg-1">
+            <label class="form-label" for="MinPrice">Min EGP</label>
+            <input class="form-control" type="number" min="0" step="0.01" id="MinPrice" name="MinPrice" value="@Model.MinPrice" data-auto-submit />
+        </div>
+        <div class="col-6 col-lg-1">
+            <label class="form-label" for="MaxPrice">Max EGP</label>
+            <input class="form-control" type="number" min="0" step="0.01" id="MaxPrice" name="MaxPrice" value="@Model.MaxPrice" data-auto-submit />
+        </div>
+        <div class="col-7 col-lg-1 d-grid"><button class="btn btn-primary" type="submit">Search</button></div>
+        <div class="col-5 col-lg-1 d-grid"><a class="btn btn-secondary" asp-action="Index">Clear</a></div>
+    </div>
+    @if (!ViewData.ModelState.IsValid) { <div class="text-danger mt-3" role="alert">@Html.ValidationSummary(false)</div> }
+</form>
+
+<div class="results-heading"><h2 class="h5 mb-0">Places to discover</h2><span>@Model.TotalCount @(Model.TotalCount == 1 ? "place" : "places")</span></div>
+@if (Model.Places.Count == 0)
+{
+    <section class="empty-state"><span aria-hidden="true">✦</span><h2>No places found</h2><p>Try another search or clear the filters to see every destination.</p><a asp-action="Index" class="btn btn-primary">Clear all filters</a></section>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-auto-submit]').forEach((filter) => {
+            filter.addEventListener('change', () => filter.form.requestSubmit());
+        });
+    </script>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var place in Model.Places) { <div class="col-12 col-sm-6 col-lg-4"><partial name="_PlaceCard" model="place" /></div> }
+    </div>
+    @if (Model.PageCount > 1)
+    {
+        <nav class="mt-5" aria-label="Places pages"><ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">@if (Model.Page > 1) { <a class="page-link" asp-action="Index" asp-route-Search="@Model.Search" asp-route-GovernorateId="@Model.GovernorateId" asp-route-CategoryId="@Model.CategoryId" asp-route-MinPrice="@Model.MinPrice" asp-route-MaxPrice="@Model.MaxPrice" asp-route-Page="@(Model.Page - 1)">Previous</a> } else { <span class="page-link" aria-disabled="true">Previous</span> }</li>
+            @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++) { <li class="page-item @(pageNumber == Model.Page ? "active" : "")">@if (pageNumber == Model.Page) { <span class="page-link" aria-current="page">@pageNumber</span> } else { <a class="page-link" asp-action="Index" asp-route-Search="@Model.Search" asp-route-GovernorateId="@Model.GovernorateId" asp-route-CategoryId="@Model.CategoryId" asp-route-MinPrice="@Model.MinPrice" asp-route-MaxPrice="@Model.MaxPrice" asp-route-Page="@pageNumber">@pageNumber</a> }</li> }
+            <li class="page-item @(Model.Page >= Model.PageCount ? "disabled" : "")">@if (Model.Page < Model.PageCount) { <a class="page-link" asp-action="Index" asp-route-Search="@Model.Search" asp-route-GovernorateId="@Model.GovernorateId" asp-route-CategoryId="@Model.CategoryId" asp-route-MinPrice="@Model.MinPrice" asp-route-MaxPrice="@Model.MaxPrice" asp-route-Page="@(Model.Page + 1)">Next</a> } else { <span class="page-link" aria-disabled="true">Next</span> }</li>
+        </ul></nav>
+    }
+}

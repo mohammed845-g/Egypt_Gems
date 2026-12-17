@@ -1,0 +1,29 @@
+@model IReadOnlyList<Egypt_Gems.ViewModels.Suggestions.PlaceSuggestionListItemViewModel>
+@{
+    ViewData["Title"] = "My Suggestions";
+}
+@section Styles { <link rel="stylesheet" href="~/css/places.css" asp-append-version="true" /> }
+
+<section class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div><p class="eyebrow">Your contributions</p><h1>My Suggestions</h1><p>Track the review status of places you have shared.</p></div>
+    <a asp-action="Create" class="btn btn-primary">Suggest a place</a>
+</section>
+@if (TempData["SuggestionMessage"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+
+@if (Model.Count == 0)
+{
+    <section class="empty-state"><span aria-hidden="true">✦</span><h2>No suggestions yet</h2><p>Know a place worth discovering? Share it with the community.</p><a asp-action="Create" class="btn btn-primary">Suggest a place</a></section>
+}
+else
+{
+    <div class="table-responsive suggestion-table-wrap"><table class="table align-middle suggestion-table">
+        <thead><tr><th scope="col">Place</th><th scope="col">Location</th><th scope="col">Category</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
+        <tbody>@foreach (var item in Model)
+        {
+            <tr><th scope="row">@item.Name</th><td>@item.City, @item.Governorate</td><td>@item.Category</td><td>@item.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+                <td><span class="badge status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span></td>
+                <td>@(item.Status == Egypt_Gems.Models.SuggestionStatus.Rejected ? item.AdminNotes ?? "No notes provided" : "—")</td>
+            </tr>
+        }</tbody>
+    </table></div>
+}

@@ -1,4 +1,4 @@
-@model List<Category>
+@model IReadOnlyList<Egypt_Gems.ViewModels.Admin.CategoryListItemViewModel>
 @{ ViewData["Title"] = "Categories"; }
 <partial name="_AdminNav" />
 <h1 class="h3">Categories</h1>
@@ -15,11 +15,11 @@
         {
             <tr>
                 <td>@c.Name</td>
-                <td>@c.Places.Count</td>
+                <td>@c.PlaceCount</td>
                 <td class="d-flex gap-2">
                     <a class="btn btn-primary" asp-action="Edit" asp-route-id="@c.CategoryId">Edit</a>
                     <form asp-action="Delete" asp-route-id="@c.CategoryId" method="post">
-                        <button class="btn btn-danger" disabled="@(c.Places.Count > 0)">Delete</button>
+                        <button class="btn btn-danger" disabled="@(c.PlaceCount > 0)">Delete</button>
                     </form>
                 </td>
             </tr>

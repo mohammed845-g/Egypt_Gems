@@ -3,21 +3,37 @@ using Egypt_Gems.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Egypt_Gems.Controllers;
 
 public class AccountController(
     UserManager<ApplicationUser> userManager,
-    SignInManager<ApplicationUser> signInManager) : Controller
+    SignInManager<ApplicationUser> signInManager,
+    IConfiguration configuration) : Controller
 {
     [HttpGet]
-    public IActionResult Register() => View(new RegisterViewModel());
+    public IActionResult Register()
+    {
+        ViewBag.AdminRegistrationEnabled = !string.IsNullOrWhiteSpace(configuration["Admin:RegistrationCode"]);
+        return View(new RegisterViewModel());
+    }
 
     [HttpPost]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
+        ViewBag.AdminRegistrationEnabled = !string.IsNullOrWhiteSpace(configuration["Admin:RegistrationCode"]);
         if (!ModelState.IsValid)
         {
+            return View(model);
+        }
+
+        var role = model.AccountType == "Admin" ? Roles.Admin : Roles.User;
+        if (role == Roles.Admin && !HasValidAdminRegistrationCode(model.AdminRegistrationCode))
+        {
+            ModelState.AddModelError(nameof(model.AdminRegistrationCode),
+                "Admin registration is unavailable or the invitation code is incorrect.");
             return View(model);
         }
 
@@ -31,7 +47,7 @@ public class AccountController(
         var result = await userManager.CreateAsync(user, model.Password);
         if (result.Succeeded)
         {
-            result = await userManager.AddToRoleAsync(user, Roles.User);
+            result = await userManager.AddToRoleAsync(user, role);
             if (!result.Succeeded)
             {
                 await userManager.DeleteAsync(user);
@@ -68,11 +84,21 @@ public class AccountController(
             return View(model);
         }
 
-        var result = await signInManager.PasswordSignInAsync(
-            model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
+        var user = await userManager.FindByEmailAsync(model.Email);
+        var result = user is null
+            ? Microsoft.AspNetCore.Identity.SignInResult.Failed
+            : await signInManager.CheckPasswordSignInAsync(user, model.Password, lockoutOnFailure: true);
 
         if (result.Succeeded)
         {
+            var role = model.AccountType == "Admin" ? Roles.Admin : Roles.User;
+            if (!await userManager.IsInRoleAsync(user!, role))
+            {
+                ModelState.AddModelError(string.Empty, $"This account is not registered as a {model.AccountType.ToLowerInvariant()}.");
+                return View(model);
+            }
+
+            await signInManager.SignInAsync(user!, model.RememberMe);
             return Url.IsLocalUrl(returnUrl)
                 ? LocalRedirect(returnUrl)
                 : RedirectToAction("Index", "Home");
@@ -82,6 +108,20 @@ public class AccountController(
             ? "Too many failed attempts. Try again later."
             : "Invalid email or password.");
         return View(model);
+    }
+
+    private bool HasValidAdminRegistrationCode(string? providedCode)
+    {
+        var configuredCode = configuration["Admin:RegistrationCode"];
+        if (string.IsNullOrWhiteSpace(configuredCode) || string.IsNullOrEmpty(providedCode))
+        {
+            return false;
+        }
+
+        var expectedBytes = Encoding.UTF8.GetBytes(configuredCode);
+        var providedBytes = Encoding.UTF8.GetBytes(providedCode);
+        return expectedBytes.Length == providedBytes.Length &&
+               CryptographicOperations.FixedTimeEquals(expectedBytes, providedBytes);
     }
 
     [HttpPost]

@@ -12,4 +12,8 @@ public class LoginViewModel
 
     [Display(Name = "Remember me")]
     public bool RememberMe { get; set; }
+
+    [Required, RegularExpression("^(Visitor|Admin)$", ErrorMessage = "Choose Visitor or Admin.")]
+    [Display(Name = "Sign in as")]
+    public string AccountType { get; set; } = "Visitor";
 }

@@ -1,0 +1,29 @@
+@model Egypt_Gems.ViewModels.Places.PlaceCardViewModel
+@{ var imageCredit = Egypt_Gems.ViewModels.Places.PlaceImageCredits.Find(Model.ImageUrl); }
+<article class="card place-card h-100">
+    <a asp-controller="Places" asp-action="Details" asp-route-id="@Model.PlaceId" class="place-card-image-link" aria-label="View @Model.Name details">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img class="card-img-top" src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false;" />
+            <div class="place-image-placeholder" role="img" aria-label="Image unavailable" hidden>Hidden Egypt</div>
+        }
+        else
+        {
+            <div class="place-image-placeholder" role="img" aria-label="Image unavailable">Hidden Egypt</div>
+        }
+        <span class="badge-category place-category">@Model.Category</span>
+    </a>
+    @if (imageCredit is not null)
+    {
+        <small class="photo-credit">Photo: <a href="@imageCredit.SourceUrl" target="_blank" rel="noopener noreferrer">@imageCredit.Photographer</a> · <a href="@imageCredit.LicenseUrl" target="_blank" rel="license noopener noreferrer">@imageCredit.License</a></small>
+    }
+    <div class="card-body d-flex flex-column">
+        <p class="place-location mb-2">@Model.City, @Model.Governorate</p>
+        <h3 class="h5 card-title">@Model.Name</h3>
+        <div class="place-meta mt-auto">
+            <span>@(Model.EntryPrice is null ? "Price not listed" : $"From EGP {Model.EntryPrice:0.##}")</span>
+            <span class="place-rating">@(Model.AverageRating is null ? "Not rated yet" : $"★ {Model.AverageRating:0.0}")</span>
+        </div>
+        <a class="btn btn-outline-primary mt-3" asp-controller="Places" asp-action="Details" asp-route-id="@Model.PlaceId">Discover place</a>
+    </div>
+</article>
