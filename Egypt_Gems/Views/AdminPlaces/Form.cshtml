@@ -1,0 +1,62 @@
+@model Egypt_Gems.ViewModels.Admin.PlaceFormViewModel
+@{ ViewData["Title"] = "Place"; }
+<partial name="_AdminNav" />
+<h1 class="h3">Place details</h1>
+<form method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select"><option value="">Choose…</option></select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="GovernorateId" class="form-label"></label>
+        <select asp-for="GovernorateId" asp-items="Model.Governorates" class="form-select"><option value="">Choose…</option></select>
+        <span asp-validation-for="GovernorateId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="City" class="form-label"></label>
+        <input asp-for="City" class="form-control" />
+        <span asp-validation-for="City" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="EntryPrice" class="form-label"></label>
+        <input asp-for="EntryPrice" class="form-control" />
+        <span asp-validation-for="EntryPrice" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="OpeningHours" class="form-label"></label>
+        <input asp-for="OpeningHours" class="form-control" />
+        <span asp-validation-for="OpeningHours" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="LocationUrl" class="form-label"></label>
+        <input asp-for="LocationUrl" class="form-control" />
+        <span asp-validation-for="LocationUrl" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ImageUrl" class="form-label"></label>
+        <select asp-for="ImageUrl" asp-items="Model.Images" class="form-select"><option value="">No image</option></select>
+        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

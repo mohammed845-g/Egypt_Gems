@@ -1,46 +1,60 @@
-﻿<!DOCTYPE html>
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHome = controller == "Home" && action == "Index";
+    var isAbout = controller == "Home" && action == "About";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Egypt_Gems</title>
+    <title>@ViewData["Title"] - Hidden Egypt</title>
     <script type="importmap"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Egypt_Gems.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
+    <a class="skip-link" href="#content">Skip to content</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Egypt_Gems</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-md site-nav" aria-label="Main">
+            <div class="container">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <svg width="52" height="32" viewBox="0 0 52 32" aria-hidden="true"><path d="M0 32 18 4l18 28Z" fill="#B69A67"/><path d="M22 32 37 10l15 22Z" fill="#402F1A"/></svg>
+                    <span class="brand-name">Hidden<br />Egypt</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mx-auto gap-md-3">
+                        <li class="nav-item"><a class="nav-link @(isHome ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="categories">Explore Places</a></li>
+                        <li class="nav-item"><a class="nav-link @(isAbout ? "active" : "")" asp-controller="Home" asp-action="About">About Us</a></li>
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <main id="content">
+        @if (isHome)
+        {
             @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
+        }
+        else
+        {
+            <div class="container pt-4">@RenderBody()</div>
+        }
+    </main>
+    <footer class="site-footer">
         <div class="container">
-            &copy; 2026 - Egypt_Gems - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <p class="mb-1">Explore • Discover • Feel Egypt</p>
+            <small>&copy; 2026 Hidden Egypt · <a asp-controller="Home" asp-action="Privacy">Privacy</a></small>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

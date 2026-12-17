@@ -1,0 +1,10 @@
+:root {
+    --color-ivory: #F6EBDD; --color-olive: #4D5B34; --color-dark-brown: #402F1A;
+    --color-muted-gold: #B69A67; --color-white: #FFFFFF; --color-light-beige: #EFE4D4;
+    --color-soft-gray: #81796D; --color-border: #DDD0BD; --color-dark-olive: #374226;
+    --color-success: #557A46; --color-danger: #B94A48; --color-warning: #B69A67;
+    --font-heading: "Playfair Display", Georgia, serif;
+    --font-body: "Poppins", "Segoe UI", sans-serif;
+    --radius-control: 10px; --radius-card: 14px;
+    --shadow-card: 0 6px 20px rgba(64, 47, 26, .10);
+}

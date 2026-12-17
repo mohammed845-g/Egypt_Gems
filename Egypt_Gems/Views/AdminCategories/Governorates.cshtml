@@ -1,0 +1,10 @@
+@model List<Governorate>
+@{ ViewData["Title"] = "Governorates"; }
+<partial name="_AdminNav" />
+<h1 class="h3">Governorates (read-only)</h1>
+<ul class="row list-unstyled">
+    @foreach (var g in Model)
+    {
+        <li class="col-6 col-md-3 py-1">@g.Name</li>
+    }
+</ul>

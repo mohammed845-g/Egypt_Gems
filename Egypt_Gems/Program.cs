@@ -1,5 +1,6 @@
 ﻿using Egypt_Gems.Data;
 using Egypt_Gems.Data.Seed;
+using Egypt_Gems.Services;
 using Egypt_Gems.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -45,6 +46,9 @@ public class Program
         builder.Services.AddControllersWithViews(options =>
             options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
+        builder.Services.AddScoped<PlaceService>();
+        builder.Services.AddScoped<CategoryService>();
+
         builder.Services.ConfigureApplicationCookie(options =>
         {
             options.LoginPath = "/Account/Login";
@@ -73,6 +77,10 @@ public class Program
             .WithStaticAssets();
 
         await IdentitySeeder.SeedAsync(app.Services);
+        if (app.Environment.IsDevelopment())
+        {
+            await DemoDataSeeder.SeedAsync(app.Services);
+        }
 
         await app.RunAsync();
     }
