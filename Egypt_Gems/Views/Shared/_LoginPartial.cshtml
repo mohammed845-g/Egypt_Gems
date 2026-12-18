@@ -1,19 +1,16 @@
 <ul class="navbar-nav align-items-sm-center">
     @if (User.Identity?.IsAuthenticated == true)
     {
+        @if (!User.IsInRole(Roles.Admin))
+        {
         <li class="nav-item">
             <a class="nav-link text-dark" asp-controller="Favorites" asp-action="Index">My Favorites</a>
         </li>
+        }
         @if (User.IsInRole(Roles.User))
         {
             <li class="nav-item">
                 <a class="nav-link text-dark" asp-controller="Suggestions" asp-action="Mine">My Suggestions</a>
-            </li>
-        }
-        @if (User.IsInRole(Roles.Admin))
-        {
-            <li class="nav-item">
-                <a class="nav-link text-dark" asp-controller="Dashboard" asp-action="Index">Admin</a>
             </li>
         }
         <li class="nav-item">

@@ -1,0 +1,38 @@
+@model string
+@{
+    ViewData["Title"] = "Admin Home";
+    var sections = new[] {
+        ("Places", "Manage destinations and their details.", "AdminPlaces", "Index"),
+        ("Categories", "Organize the place categories.", "AdminCategories", "Index"),
+        ("Governorates", "Manage Egypt's governorates.", "AdminCategories", "Governorates"),
+        ("Suggestions", "Review community place suggestions.", "AdminSuggestions", "Index"),
+        ("Reviews", "Browse and manage community reviews.", "AdminReviews", "Index"),
+        ("Invitations", "Manage admin invitations.", "AdminInvitations", "Index")
+    };
+}
+@section Styles { <link rel="stylesheet" href="~/css/admin-home.css" asp-append-version="true" /> }
+
+<section class="admin-welcome">
+    <div class="container">
+        <p class="admin-kicker">Hidden Egypt · Admin workspace</p>
+        <h1>Hello, @Model</h1>
+        <p>Welcome to your admin home. Manage the places and community that make Hidden Egypt special.</p>
+        <a class="btn btn-primary" asp-controller="Dashboard" asp-action="Index">Open dashboard →</a>
+    </div>
+</section>
+
+<section class="container admin-shortcuts" aria-labelledby="tools-title">
+    <p class="eyebrow">Your workspace</p>
+    <h2 id="tools-title">Management tools</h2>
+    <div class="row g-3 mt-1">
+        @foreach (var (title, description, controller, action) in sections)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="admin-shortcut" asp-controller="@controller" asp-action="@action">
+                    <span class="shortcut-title">@title <span aria-hidden="true">→</span></span>
+                    <span class="shortcut-description">@description</span>
+                </a>
+            </div>
+        }
+    </div>
+</section>

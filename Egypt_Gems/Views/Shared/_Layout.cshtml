@@ -4,6 +4,7 @@
     var isHome = controller == "Home" && action == "Index";
     var isAbout = controller == "Home" && action == "About";
     var isExplore = controller == "Places";
+    var isAdmin = User.IsInRole(Roles.Admin);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -32,9 +33,17 @@
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav mx-auto gap-md-3">
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item"><a class="nav-link @(isHome ? "active" : "")" asp-controller="Home" asp-action="Index">Admin Home</a></li>
+                            <li class="nav-item"><a class="nav-link @(controller == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                        }
+                        else
+                        {
                         <li class="nav-item"><a class="nav-link @(isHome ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link @(isExplore ? "active" : "")" asp-controller="Places" asp-action="Index">Explore Places</a></li>
                         <li class="nav-item"><a class="nav-link @(isAbout ? "active" : "")" asp-controller="Home" asp-action="About">About Us</a></li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
